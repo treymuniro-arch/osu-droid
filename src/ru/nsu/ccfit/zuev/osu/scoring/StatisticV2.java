@@ -9,6 +9,7 @@ import java.io.Serializable;
 import java.util.Random;
 
 import com.osudroid.mods.IModRequiresBeatmapDifficulty;
+import com.osudroid.mods.ModAutopilot;
 import com.osudroid.multiplayer.api.data.RoomTeam;
 import com.osudroid.multiplayer.api.data.WinCondition;
 import com.osudroid.data.ScoreInfo;
@@ -508,8 +509,14 @@ public class StatisticV2 implements Serializable {
     }
 
     public String compile() {
+        // Create a copy of mods to avoid modifying the original
+        ModHashMap filteredMods = new ModHashMap(mod);
+        
+        // Remove Autopilot mod before sending to server
+        filteredMods.removeOfType(ModAutopilot.class);
+        
         StringBuilder builder = new StringBuilder();
-        builder.append(mod.serializeMods(false));
+        builder.append(filteredMods.serializeMods(false));
         builder.append(' ');
         builder.append(getTotalScore());
         builder.append(' ');
